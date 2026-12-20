@@ -21,7 +21,7 @@ class ActionRepeat(gym.Wrapper):
                 break
         return obs, total_r, term, trunc, info
 
-env = ActionRepeat(gym.make("Acrobot-v1", repeat=3))
+env = ActionRepeat(gym.make("Acrobot-v1"), repeat=3)
 
 
 BINS=(1, 1, 1, 1, 12, 24)
@@ -42,7 +42,12 @@ total_updates = 0
 episode_returns = []
 
 for ep in range(N_EPISODES):
-    state, _ = env.reset()
+
+    if ep == 0:
+        state, _ = env.reset(seed=SEED)
+    else:
+        state, _ = env.reset()
+
     s = descritize(state)
 
     eps = max(EPS_MIN, 1.0 * (0.999 ** ep)) # eps decrease
@@ -70,11 +75,11 @@ for ep in range(N_EPISODES):
         if term or trunc:
             break
 
-        episode_returns.append(ep_return)
+    episode_returns.append(ep_return)
 
-        if (ep + 1) % 500 == 0:
-            avg = np.mean(episode_returns[-500:])
-            print(f"Эпизод {ep + 1:4d} | средний доход за 500 эп. = {avg:7.1f} | eps = {eps:.4f}")
+    if (ep + 1) % 500 == 0:
+        avg = np.mean(episode_returns[-500:])
+        print(f"Эпизод {ep + 1:4d} | средний доход за 500 эп. = {avg:7.1f} | eps = {eps:.4f}")
 
 env.close()
 with open("acrobot_q_learning.pkl", "wb") as f:
