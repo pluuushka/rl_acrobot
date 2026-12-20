@@ -8,6 +8,20 @@ env = gym.make("Acrobot-v1")
 SEED = 42
 np.random.seed(SEED)
 
+class ActionRepeat(gym.Wrapper):
+    def __init__(self, env, repeat=3):
+        super().__init__(env)
+        self.repeat = repeat
+
+    def step(self, action):
+        total_r = 0.0
+        for _ in range(self.repeat):
+            obs, r, term, trunc, info = self.env.step(action)
+            total_r += r
+            if term or trunc:
+                break
+        return obs, total_r, term, trunc, info
+
 
 BINS=(1, 1, 1, 1, 12, 24)
 LOW  = np.array([-1, -1, -1, -1, -4*np.pi, -9*np.pi])
