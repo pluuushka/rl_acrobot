@@ -6,7 +6,7 @@ import numpy as np
 env = gym.make("Acrobot-v1")
 
 SEED = 42
-np.random.SEED(SEED)
+np.random.seed(SEED)
 
 
 BINS=(1, 1, 1, 1, 12, 24)
