@@ -28,10 +28,11 @@ def discretize(state):
 
 env = ActionRepeat(gym.make("Acrobot-v1"), repeat=repeat)
 
-N_EVAL = 100
+N_EVAL = 1000
+SEED_START = 10000
 returns = []
 for ep in range(N_EVAL):
-    state, _ = env.reset(seed=2000 + ep)   # отложенные seed'ы
+    state, _ = env.reset(seed=SEED_START + ep)   # отложенные seed'ы
     s = discretize(state)
     total_r, done = 0.0, False
     while not done:
