@@ -3,7 +3,6 @@ import pickle
 import gymnasium as gym
 import numpy as np
 
-env = gym.make("Acrobot-v1", repeat=3)
 
 SEED = 42
 np.random.seed(SEED)
@@ -21,6 +20,8 @@ class ActionRepeat(gym.Wrapper):
             if term or trunc:
                 break
         return obs, total_r, term, trunc, info
+
+env = ActionRepeat(gym.make("Acrobot-v1", repeat=3))
 
 
 BINS=(1, 1, 1, 1, 12, 24)
