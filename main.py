@@ -1,3 +1,5 @@
+import pickle
+
 import gymnasium as gym
 import numpy as np
 
@@ -10,5 +12,50 @@ np.random.SEED(SEED)
 BINS=(1, 1, 1, 1, 12, 24)
 LOW  = np.array([-1, -1, -1, -1, -4*np.pi, -9*np.pi])
 HIGH = np.array([ 1,  1,  1,  1,  4*np.pi,  9*np.pi])
+
+def descritize(state): #  function for bins
+    ratios = np.clip((state - LOW) / (HIGH - LOW), 0, 0.999999)
+    return tuple((ratios * np.array(BINS)).astype(int))
+
+Q= np.zeros(BINS + (env.action_space.n,))
+GAMMA = 0.99
+N_EPISODES = 6000
+MAX_STEPS = 500
+EPS_MIN = 0.01
+
+total_updates = 0
+
+for ep in range(N_EPISODES):
+    state, _ = env.reset()
+    s = descritize(state)
+
+    eps = max(EPS_MIN, 1.0 * (0.999 ** ep)) # eps decrease
+
+    for t in range(MAX_STEPS):
+        # поведенческаяя стратегия (эбселен-жадная)
+        if np.random.random() < eps:
+            a = env.action_space.sample()
+        else:
+            a = int(np.argmax(Q[s]))
+
+        next_state, r, term, trunc, _ = env.step(a)
+        s2 = descritize(next_state)
+
+        # alpha убывает по Роббинсу-Монро
+        total_updates += 1
+        alpha = max(0.01, 1.0 / (total_updates ** 0.6))
+
+        max_next = np.max(Q[s2]) if not (term or trunc) else 0.0
+        Q[s][a] += alpha * (r + GAMMA * max_next - Q[s][a])
+
+        s = s2
+        if term or trunc:
+            break
+
+env.close()
+with open("Q.pkl", "wb") as f:
+    pickle.dump(Q, f)
+
+
 
 
