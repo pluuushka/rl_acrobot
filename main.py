@@ -3,7 +3,7 @@ import pickle
 import gymnasium as gym
 import numpy as np
 
-env = gym.make("Acrobot-v1")
+env = gym.make("Acrobot-v1", repeat=3)
 
 SEED = 42
 np.random.seed(SEED)
@@ -38,6 +38,7 @@ MAX_STEPS = 500
 EPS_MIN = 0.01
 
 total_updates = 0
+episode_returns = []
 
 for ep in range(N_EPISODES):
     state, _ = env.reset()
@@ -66,10 +67,17 @@ for ep in range(N_EPISODES):
         if term or trunc:
             break
 
+        episode_returns.append(ep_return)
+
+        if (ep + 1) % 500 == 0:
+            avg = np.mean(episode_returns[-500:])
+            print(f"Эпизод {ep + 1:4d} | средний доход за 500 эп. = {avg:7.1f} | eps = {eps:.4f}")
+
 env.close()
-with open("Q.pkl", "wb") as f:
-    pickle.dump(Q, f)
+with open("acrobot_q_learning.pkl", "wb") as f:
+    pickle.dump({"Q": Q, "BINS": BINS, "LOW": LOW, "HIGH": HIGH, "repeat": 3}, f)
 
-
+print("\nМодель сохранена в acrobot_q_learning.pkl")
+print(f"Форма Q: {Q.shape}")
 
 
