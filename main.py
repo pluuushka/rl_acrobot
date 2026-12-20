@@ -45,6 +45,7 @@ for ep in range(N_EPISODES):
     s = descritize(state)
 
     eps = max(EPS_MIN, 1.0 * (0.999 ** ep)) # eps decrease
+    ep_return = 0.0
 
     for t in range(MAX_STEPS):
         # поведенческаяя стратегия (эбселен-жадная)
@@ -55,6 +56,7 @@ for ep in range(N_EPISODES):
 
         next_state, r, term, trunc, _ = env.step(a)
         s2 = descritize(next_state)
+        ep_return += r
 
         # alpha убывает по Роббинсу-Монро
         total_updates += 1
